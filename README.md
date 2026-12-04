@@ -426,12 +426,7 @@ release archive.
 
 ## Credits
 
-Built on **[VIctory](https://github.com/Marvisak/VIctory)** (Marvisak & contributors) and
-**[fxceless/victory-fork](https://github.com/fxceless/victory-fork)**, with fixes and
-improvements adapted from the wider community (full commit attribution is preserved in git history):
-
-- **Upstream & community forks:** [DexNom/VIctory](https://github.com/DexNom/VIctory), [Belobug/VIctory-Belobug-AMD](https://github.com/Belobug/VIctory-Belobug-AMD), [myokex/victory-amd](https://github.com/myokex/victory-amd), [FQY55kai/ZJOU-VICTORY](https://github.com/FQY55kai/ZJOU-VICTORY), [TrustNo1/Darner](https://codefloe.com/TrustNo1/Darner) (Wave32/NVIDIA fixes), [VIctory-xmem](https://github.com/lobomfz/VIctory-xmem) (DualSense/DS4 effects), and VIda / VIctory-AMD-UM.
-- **Additional contributors & references:** RX 7900 XTX fork, romainhedouin, Spexivus, joroyt, tightfall, Joshua Odom, Geckomacabre, cxy0072019-sketch, and all ReVIctory PR contributors. ([XCL](https://github.com/ivall/xcl) was consulted as a reference only; no code from it is included.)
+Built on **[REVIctory](https://github.com/ReTerryDavis/ReVIctory)** 
 
 ## License
 
