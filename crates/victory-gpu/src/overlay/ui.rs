@@ -1337,7 +1337,7 @@ fn display_tab(ui: &mut egui::Ui, stats: &Stats, state: &mut MenuState, inspecto
     if cap_active {
         *inspector = InspectorInfo {
             title: "Framerate Cap".to_owned(),
-            body: "Locks both ReVIctory's frame clock and the game's internal limiter to a single target rate — or Uncapped for maximum FPS. Remembered across launches.".to_owned(),
+            body: "Locks both Tissue's frame clock and the game's internal limiter to a single target rate — or Uncapped for maximum FPS. Remembered across launches.".to_owned(),
             reset_entry: None,
         };
     }
@@ -2822,15 +2822,13 @@ pub(crate) fn menu(ctx: &egui::Context, stats: &Stats, state: &mut MenuState, am
             body_ui.set_clip_rect(drawer_rect.intersect(ui.clip_rect()));
             body_ui.spacing_mut().item_spacing = vec2(6.0, 8.0);
 
-            // 1. Compact Header: 3px amber mark + ReVIctory brand + live FPS/VRAM readout.
+            // 1. Compact Header: 3px amber mark + Tissue brand + live FPS/VRAM readout.
             body_ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 0.0;
                 let (mark, _) = ui.allocate_exact_size(vec2(3.0, 14.0), Sense::hover());
                 ui.painter().rect_filled(mark, 0.0, ROSE);
                 ui.add_space(7.0);
-                ui.label(RichText::new("RE").size(14.0).strong().color(TEXT));
-                ui.label(RichText::new("VI").size(14.0).strong().color(ROSE));
-                ui.label(RichText::new("CTORY").size(14.0).strong().color(TEXT));
+                ui.label(RichText::new("TISSUE").size(14.0).strong().color(TEXT));
                 ui.add_space(7.0);
                 pill_badge(ui, "F1", GLASS_WELL, DIM);
 

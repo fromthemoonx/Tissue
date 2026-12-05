@@ -159,7 +159,7 @@ pub(super) fn prompt(
     ok_label: &str,
 ) -> Option<PromptResult> {
     static REGISTERED: std::sync::Once = std::sync::Once::new();
-    let class = wide("ReVIctoryProfilePrompt");
+    let class = wide("TissueProfilePrompt");
     // SAFETY: standard Win32 class registration and modal window message loop.
     unsafe {
         let instance = GetModuleHandleW(null());

@@ -4,7 +4,7 @@
 //! Designed in the **Tactical Slate** aesthetic matching the in-game F1 & F3
 //! overlays: matte obsidian surfaces, architectural `1px` hairlines, sharp
 //! `2px` geometry, and disciplined Amber accents — full-bleed
-//! waterfront artwork with the embedded ReVIctory emblem on Play, a 4-column
+//! waterfront artwork with the embedded Tissue emblem on Play, a 4-column
 //! hairline telemetry strip + command bar, structured single-column AAA
 //! Settings with inline descriptions, and a dedicated Save Profiles manager.
 
@@ -64,8 +64,8 @@ const UPDATE_DONE: u32 = WM_APP + 5;
 static UPDATE_CHECKING: AtomicBool = AtomicBool::new(false);
 static UPDATE_RESULT: Mutex<Option<Result<(String, String), String>>> = Mutex::new(None);
 
-const RELEASES_PREFIX: &str = "https://github.com/ReTerryDavis/ReVIctory/releases/";
-const RELEASES_FALLBACK: &str = "https://github.com/ReTerryDavis/ReVIctory/releases/latest";
+const RELEASES_PREFIX: &str = "https://github.com/fromthemoonx/Tissue/releases/";
+const RELEASES_FALLBACK: &str = "https://github.com/fromthemoonx/Tissue/releases/latest";
 const MAX_RELEASE_BODY_BYTES: usize = 256 * 1024;
 
 struct CacheClearReport {
@@ -83,7 +83,7 @@ const TOP_H: i32 = 46;
 const DOCK_Y: i32 = 572;
 const DOCK_H: i32 = HEIGHT - DOCK_Y;
 
-// Embedded waterfront background and ReVIctory emblem.
+// Embedded waterfront background and Tissue emblem.
 const BACKGROUND_BYTES: &[u8] = include_bytes!("../../assets/background.jpg");
 const LOGO_BYTES: &[u8] = include_bytes!("../../assets/logo.png");
 
@@ -1026,8 +1026,8 @@ fn draw_top_bar(c: &Canvas, s: &State) {
 
     // Top-left 3px amber brand mark + crisp wide-tracked wordmark + version.
     c.fill_rect_argb([18, 15, 3, 16], 0xff00_0000 | ACCENT);
-    c.text("REVICTORY", [30, 0, 102, TOP_H], 13, 700, INK, LINE);
-    c.text(concat!("v", env!("CARGO_PKG_VERSION")), [130, 1, 52, TOP_H], 10, 600, FAINT, LINE);
+    c.text("TISSUE", [30, 0, 102, TOP_H], 13, 700, INK, LINE);
+    c.text(concat!("v", env!("CARGO_PKG_VERSION")), [92, 1, 52, TOP_H], 10, 600, FAINT, LINE);
     c.line_argb(192, 0, 192, TOP_H, 1.0, HAIRLINE_SOFT_ARGB);
 
     // Top-right flat hairline-bounded GPU status readout (clickable on multi-GPU PCs).
@@ -1278,7 +1278,7 @@ fn draw_play_hub(c: &Canvas, s: &State, a: &Assets) {
         );
     }
 
-    // Centered ReVIctory emblem (`assets/logo.png`) + crisp centered subtitle underneath.
+    // Centered Tissue emblem (`assets/logo.png`) + crisp centered subtitle underneath.
     let (draw_w, draw_h) = if a.logo_w > 0 && a.logo_h > 0 {
         let w = 420i32;
         let h = ((a.logo_h as f64 * w as f64) / a.logo_w as f64).round() as i32;
@@ -2287,7 +2287,7 @@ fn refresh_cache(window: HWND) {
 
 pub(super) fn say(window: HWND, text: &str) {
     // SAFETY: NUL-terminated texts.
-    unsafe { MessageBoxW(window, wide(text).as_ptr(), wide("ReVIctory").as_ptr(), MB_OK | MB_ICONWARNING) };
+    unsafe { MessageBoxW(window, wide(text).as_ptr(), wide("Tissue").as_ptr(), MB_OK | MB_ICONWARNING) };
 }
 
 pub(super) fn hide(window: HWND) {
@@ -2612,7 +2612,7 @@ fn require_title_data_dir(window: HWND) -> Option<PathBuf> {
     if dir.is_none() {
         say(
             window,
-            &format!("Locate {TITLE} first so ReVIctory knows which title's save folder to manage."),
+            &format!("Locate {TITLE} first so Tissue knows which title's save folder to manage."),
         );
     }
     dir
@@ -2911,7 +2911,7 @@ fn latest_release() -> Result<(String, String), String> {
     use windows_sys::Win32::Networking::WinHttp::*;
     // SAFETY: handles are checked before use, buffers are sized accurately, and every string is NUL-terminated.
     unsafe {
-        let agent = wide("ReVIctory");
+        let agent = wide("Tissue");
         let session = WinHttpOpen(agent.as_ptr(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, null(), null(), 0);
         if session.is_null() {
             return Result::Err(std::io::Error::last_os_error().to_string());
@@ -2925,7 +2925,7 @@ fn latest_release() -> Result<(String, String), String> {
             return Result::Err(err);
         }
         let verb = wide("GET");
-        let path = wide("/repos/ReTerryDavis/ReVIctory/releases/latest");
+        let path = wide("/repos/fromthemoonx/Tissue/releases/latest");
         let request = WinHttpOpenRequest(connect, verb.as_ptr(), path.as_ptr(), null(), null(), null(), WINHTTP_FLAG_SECURE);
         if request.is_null() {
             let err = std::io::Error::last_os_error().to_string();
@@ -3129,7 +3129,7 @@ fn act(window: HWND, what: What) {
                 MessageBoxW(
                     window,
                     wide("Delete the translated shaders, compiled pipelines and cached images?\n\nSaves, settings and profiles are kept. Shaders are translated and pipelines compiled again on the next launch, which can take minutes.").as_ptr(),
-                    wide("ReVIctory - Clear caches").as_ptr(),
+                    wide("Tissue - Clear caches").as_ptr(),
                     MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2,
                 )
             } == IDYES;
@@ -3496,7 +3496,7 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, w: WPARAM, l: LP
             };
             // SAFETY: standard Win32 window state queries on the UI thread.
             let visible = unsafe { IsWindow(window) != 0 && IsWindowVisible(window) != 0 };
-            let title = wide("ReVIctory - Updates");
+            let title = wide("Tissue - Updates");
             match result {
                 Result::Err(error) => {
                     status(window, "Could not check for updates.");
@@ -3664,7 +3664,7 @@ pub(super) fn run() -> Result<()> {
         title_data_dir,
         profiles,
     });
-    let class = wide("ReVIctoryLauncher");
+    let class = wide("TissueLauncher");
     // SAFETY: a window class and frameless launcher window; messages are handled on this thread.
     unsafe {
         let instance = GetModuleHandleW(null());
@@ -3680,7 +3680,7 @@ pub(super) fn run() -> Result<()> {
         let (w, h) = (px(WIDTH), px(HEIGHT));
         let x = (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
         let y = (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
-        let name = wide("ReVIctory");
+        let name = wide("Tissue");
         let window = CreateWindowExW(0, class.as_ptr(), name.as_ptr(), style, x, y, w, h, null_mut(), null_mut(), instance, null());
         anyhow::ensure!(!window.is_null(), "the launcher's window could not be made");
         let corner_round = 3i32; // DWMWCP_ROUNDSMALL (crisp sharp corners)
@@ -3899,7 +3899,7 @@ mod tests {
         }
         let a = assets();
         assert_ne!(a.background, 0, "embedded background JPEG did not decode");
-        assert_ne!(a.logo, 0, "embedded ReVIctory logo PNG did not decode");
+        assert_ne!(a.logo, 0, "embedded Tissue logo PNG did not decode");
         assert!(a.logo_w > 200 && a.logo_h > 100);
 
         let dump_dir = std::env::var_os("VICTORY_LAUNCHER_SHOTS").map(std::path::PathBuf::from);
@@ -4198,24 +4198,24 @@ mod tests {
 
     #[test]
     fn safe_release_url_restricts_to_repo_releases() {
-        let valid = "https://github.com/ReTerryDavis/ReVIctory/releases/tag/v0.5.1";
+        let valid = "https://github.com/fromthemoonx/Tissue/releases/tag/v0.5.1";
         assert_eq!(safe_release_url(valid), valid);
         assert_eq!(safe_release_url("cmd.exe"), RELEASES_FALLBACK);
         assert_eq!(safe_release_url("file:///C:/Windows/System32/calc.exe"), RELEASES_FALLBACK);
         assert_eq!(safe_release_url("https://evil.example/releases/tag/v1.0.0"), RELEASES_FALLBACK);
         assert_eq!(
-            safe_release_url("https://github.com/ReTerryDavis/ReVIctory/releases/tag/v1.0.0 foo"),
+            safe_release_url("https://github.com/fromthemoonx/Tissue/releases/tag/v1.0.0 foo"),
             RELEASES_FALLBACK
         );
     }
 
     #[test]
     fn json_string_field_extracts_tag_and_url() {
-        let sample = r#"{"tag_name": "v0.6.0", "html_url":"https://github.com/ReTerryDavis/ReVIctory/releases/tag/v0.6.0"}"#;
+        let sample = r#"{"tag_name": "v0.6.0", "html_url":"https://github.com/fromthemoonx/Tissue/releases/tag/v0.6.0"}"#;
         assert_eq!(json_string_field(sample, "tag_name").as_deref(), Some("v0.6.0"));
         assert_eq!(
             json_string_field(sample, "html_url").as_deref(),
-            Some("https://github.com/ReTerryDavis/ReVIctory/releases/tag/v0.6.0")
+            Some("https://github.com/fromthemoonx/Tissue/releases/tag/v0.6.0")
         );
         assert_eq!(json_string_field(sample, "missing"), None);
     }

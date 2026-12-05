@@ -88,7 +88,7 @@ pub(super) fn prompt_on_startup(owner: HWND) -> bool {
          descriptor heaps (standard on Windows 10).\n\n\
          Without the Microsoft D3D12 Agility SDK ({SDK_VERSION}), GPU pipelines cannot compile \
          and the game will close shortly after opening.\n\n\
-         Would you like ReVIctory to automatically download (~34 MB from Microsoft NuGet) \
+         Would you like Tissue to automatically download (~34 MB from Microsoft NuGet) \
          and install D3D12Core.dll into:\n{}\n\n\
          {}Click Yes to install automatically, or No to skip for now.",
         dir.display(),

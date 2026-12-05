@@ -1,5 +1,5 @@
 @echo off
-rem Starts the game through VIctory with the settings of scripts\play.ps1 -Fast -Stream.
+rem Starts the game through Tissue with the settings of scripts\play.ps1 -Fast -Stream.
 rem Put victory.exe and the victory-*.cmd files in the game's folder (next to
 rem game_scarlett_master.exe) and run this. A log is written to victory-logs\.
 rem   victory-play.cmd raytracing    also turns the title's ray tracing on (slower)

@@ -402,7 +402,7 @@ pub(super) fn assist(hwnd: HWND, info: &PagefileInfo) -> Option<String> {
                 info.live_gb_text(),
                 info.configured_text(),
             );
-            if msg_box(hwnd, &msg, "ReVIctory — Pagefile Check", MB_YESNO | MB_ICONINFORMATION) == IDYES {
+            if msg_box(hwnd, &msg, "Tissue — Pagefile Check", MB_YESNO | MB_ICONINFORMATION) == IDYES {
                 open_windows_virtual_memory();
                 return Some("Opened Windows Virtual Memory settings.".to_owned());
             }
@@ -416,7 +416,7 @@ pub(super) fn assist(hwnd: HWND, info: &PagefileInfo) -> Option<String> {
                 info.configured_text(),
                 info.live_gb_text(),
             );
-            if msg_box(hwnd, &msg, "ReVIctory — Restart Required", MB_YESNO | MB_ICONINFORMATION) == IDYES {
+            if msg_box(hwnd, &msg, "Tissue — Restart Required", MB_YESNO | MB_ICONINFORMATION) == IDYES {
                 open_windows_virtual_memory();
                 return Some("Opened Windows Virtual Memory settings.".to_owned());
             }
@@ -433,7 +433,7 @@ pub(super) fn assist(hwnd: HWND, info: &PagefileInfo) -> Option<String> {
                     "Your Windows pagefile is currently {} ({}, {} RAM detected).\r\n\r\n\
                      The title needs a 32 GB+ pagefile to give Windows enough commit memory — below 32 GB, \
                      you can get repeated 1.5s stutter spikes and out-of-memory crashes.\r\n\r\n\
-                     Would you like ReVIctory to configure {}\\pagefile.sys to {target_desc} automatically?\r\n\
+                     Would you like Tissue to configure {}\\pagefile.sys to {target_desc} automatically?\r\n\
                      ({} free on {})\r\n\r\n\
                      • Yes — Set it automatically now (asks for Admin UAC; PC restart required)\r\n\
                      • No — Open Windows Virtual Memory settings with manual steps\r\n\
@@ -445,7 +445,7 @@ pub(super) fn assist(hwnd: HWND, info: &PagefileInfo) -> Option<String> {
                     fmt_gb(info.free_mb),
                     info.drive,
                 );
-                match msg_box(hwnd, &msg, "ReVIctory — Low Pagefile Warning", MB_YESNOCANCEL | MB_ICONWARNING) {
+                match msg_box(hwnd, &msg, "Tissue — Low Pagefile Warning", MB_YESNOCANCEL | MB_ICONWARNING) {
                     IDYES => match apply_elevated(hwnd, &info.drive, init_mb, max_mb) {
                         ApplyOutcome::Applied => {
                             let done = format!(
@@ -453,7 +453,7 @@ pub(super) fn assist(hwnd: HWND, info: &PagefileInfo) -> Option<String> {
                                  Please restart Windows before playing so the new commit limit takes effect.",
                                 info.drive
                             );
-                            msg_box(hwnd, &done, "ReVIctory — Pagefile Configured", MB_OK | MB_ICONINFORMATION);
+                            msg_box(hwnd, &done, "Tissue — Pagefile Configured", MB_OK | MB_ICONINFORMATION);
                             Some("Pagefile set to 32 GB+ — restart Windows to apply.".to_owned())
                         }
                         ApplyOutcome::Cancelled => Some("Pagefile setup cancelled (Admin prompt declined).".to_owned()),
@@ -461,16 +461,16 @@ pub(super) fn assist(hwnd: HWND, info: &PagefileInfo) -> Option<String> {
                             let fail = format!(
                                 "{err}\r\n\r\nWould you like to open Windows Virtual Memory settings to set it manually?"
                             );
-                            if msg_box(hwnd, &fail, "ReVIctory — Pagefile Setup Failed", MB_YESNO | MB_ICONWARNING) == IDYES {
+                            if msg_box(hwnd, &fail, "Tissue — Pagefile Setup Failed", MB_YESNO | MB_ICONWARNING) == IDYES {
                                 open_windows_virtual_memory();
-                                msg_box(hwnd, MANUAL_STEPS, "ReVIctory — Manual Pagefile Steps", MB_OK | MB_ICONINFORMATION);
+                                msg_box(hwnd, MANUAL_STEPS, "Tissue — Manual Pagefile Steps", MB_OK | MB_ICONINFORMATION);
                             }
                             Some("Automatic pagefile setup failed.".to_owned())
                         }
                     },
                     IDNO => {
                         open_windows_virtual_memory();
-                        msg_box(hwnd, MANUAL_STEPS, "ReVIctory — Manual Pagefile Steps", MB_OK | MB_ICONINFORMATION);
+                        msg_box(hwnd, MANUAL_STEPS, "Tissue — Manual Pagefile Steps", MB_OK | MB_ICONINFORMATION);
                         Some("Opened Windows Virtual Memory settings.".to_owned())
                     }
                     _ => None,
@@ -484,9 +484,9 @@ pub(super) fn assist(hwnd: HWND, info: &PagefileInfo) -> Option<String> {
                     info.drive,
                     fmt_gb(info.free_mb),
                 );
-                if msg_box(hwnd, &msg, "ReVIctory — Low Pagefile & Disk Space", MB_YESNO | MB_ICONWARNING) == IDYES {
+                if msg_box(hwnd, &msg, "Tissue — Low Pagefile & Disk Space", MB_YESNO | MB_ICONWARNING) == IDYES {
                     open_windows_virtual_memory();
-                    msg_box(hwnd, MANUAL_STEPS, "ReVIctory — Manual Pagefile Steps", MB_OK | MB_ICONINFORMATION);
+                    msg_box(hwnd, MANUAL_STEPS, "Tissue — Manual Pagefile Steps", MB_OK | MB_ICONINFORMATION);
                     return Some("Opened Windows Virtual Memory settings.".to_owned());
                 }
                 None
