@@ -16,7 +16,7 @@
 - [Script options](#script-options)
 - [PlayStation controllers](#playstation-controllers)
 - [The in-game overlay](#the-in-game-overlay)
-- [Upscaling and frame generation (AMD FSR & NVIDIA DLSS)](#upscaling-and-frame-generation-amd-fsr--nvidia-dlss)
+- [Upscaling and frame generation (NVIDIA DLSS & FSR)](#upscaling-and-frame-generation-nvidia-dlss--fsr)
 - [Streaming & graphics memory](#streaming--graphics-memory)
 - [Ray tracing](#ray-tracing)
 - [Logs, profiles, captures and troubleshooting](#logs-profiles-captures-and-troubleshooting)
@@ -28,12 +28,13 @@
 
 ## Status
 
-<p align="center">
-  <img src=".github/assets/status-amd.svg" alt="AMD Primary Target Status" width="880" />
-</p>
+> **Supported hardware:** Tissue supports **AMD Ryzen CPUs with NVIDIA GeForce RTX GPUs**
+> only, and is tested on that combination (Ryzen + RTX 3060 12 GB). Radeon GPUs and Intel
+> CPUs may still run the code inherited from ReVIctory, but they are not tested or supported
+> here; for a Radeon GPU, use [ReVIctory](https://github.com/ReTerryDavis/ReVIctory).
 
 <p align="center">
-  <img src=".github/assets/status-nvidia.svg" alt="NVIDIA RTX Work in Progress Status" width="880" />
+  <img src=".github/assets/status-nvidia.svg" alt="NVIDIA RTX Status" width="880" />
 </p>
 
 <p align="center">
@@ -44,7 +45,8 @@
 
 ## Requirements
 
-- **OS & CPU:** Windows 10 or Windows 11 (x64) with an **AVX2**-capable CPU.
+- **OS & CPU:** Windows 10 or Windows 11 (x64) with an **AMD Ryzen** CPU (AVX2; Zen 3 or
+  newer recommended).
   - **Windows 10 users:** The in-box D3D12 runtime stops at Shader Model 6.5 and rejects
     directly indexed descriptor heaps. On startup, the launcher detects this automatically
     and offers a **one-click download and install** of the
@@ -52,13 +54,11 @@
     into `D3D12\` next to `victory.exe` (`victory.exe` delay-loads `d3d12.dll` via
     `/DELAYLOAD:d3d12.dll` so Windows 10 uses the local SDK while Windows 11 keeps using
     the OS in-box runtime).
-- **GPU:** Direct3D 12 with **Shader Model 6.6** and **Mesh Shaders**:
-  - **AMD (Primary):** Radeon RX 9070 XT / RDNA 3 & 4 (16 GB recommended; built-in
-    **8–12 GB VRAM tier scaling**, and GPUs with **≤ 8 GB VRAM automatically default
-    to Series S** mode).
-  - **NVIDIA (Work in Progress):** RTX 20+ (12 GB+ recommended; DLSS Super Resolution /
-    DLAA requires RTX 20+, DLSS Frame Generation requires RTX 40+ for 2x or RTX 50+ for
-    3x/4x Multi Frame Gen with Windows Hardware-Accelerated GPU Scheduling enabled).
+- **GPU:** An **NVIDIA GeForce RTX 20 series or newer** (Direct3D 12 with **Shader Model
+  6.6** and **Mesh Shaders**). 12 GB of VRAM recommended; GPUs with **≤ 8 GB VRAM
+  automatically default to Series S** mode. DLSS Super Resolution / DLAA needs RTX 20+,
+  DLSS Frame Generation needs RTX 40+ for 2x or RTX 50+ for 3x/4x Multi Frame Gen with
+  Windows Hardware-Accelerated GPU Scheduling enabled.
 - **System RAM:** 32 GB minimum (**64 GB recommended**; recent memory cuts reduced
   working set by ~10 GiB and private commit by ~7.5 GiB).
 - **Windows Pagefile:** **32 GB+ recommended** to avoid commit-limit stutter spikes and
@@ -106,8 +106,7 @@
 4. **Warm the cache:** Click **WARM FIRST** on the **Play** hub (or **Translate Shaders**
    → **Warm Used** under **Settings → Game & Cache**). This pre-translates shaders into
    the packed cache and compiles used pipelines in persistent worker processes.
-5. **Click PLAY:** GPU vendor (AMD/NVIDIA) and VRAM tier defaults are applied
-   automatically.
+5. **Click PLAY:** NVIDIA and VRAM tier defaults are applied automatically.
 
 ### Option B — PowerShell Script (`diag` / CLI)
 
@@ -141,8 +140,8 @@ with `scripts\play.ps1` (enforced by unit tests). Navigate with `Q`/`E` (tabs), 
 (launch), and `Esc` (return to Play or close).
 
 - **Top command bar:** Displays `v0.5.0`, the 3 primary tabs (**Play**, **Settings**,
-  **Profiles**), and a clickable **GPU selector pill** that auto-detects AMD vs NVIDIA,
-  hides NVIDIA-only DLSS options on AMD, defaults **≤ 8 GB VRAM GPUs to Series S**, and
+  **Profiles**), and a clickable **GPU selector pill** that detects the GPU (and still hides
+  DLSS options on a non-NVIDIA one, from the upstream code), defaults **≤ 8 GB VRAM GPUs to Series S**, and
   switches `VICTORY_D3D12_ADAPTER` on multi-GPU systems.
 - **Play (Hero Hub):** Full-bleed stage with a 4-column telemetry strip (**Active Save
   Profile** + quick manage, **Display & Upscaler** summary, **System Health** for pagefile
@@ -215,7 +214,7 @@ Useful `-More` overrides:
 | `VICTORY_OUTPUT = '2560x1440'` | Custom output resolution (or `'native'`; Series S caps at `1920x1080`) |
 | `VICTORY_ULTRAWIDE = '1'` | Force the Hor+ ultrawide aspect-ratio patch (auto-enabled for non-16:9 outputs) |
 | `VICTORY_THIN_SPLIT = '1'` | Opt-in parallel splitting of large command lists across translating threads (~40–50% faster thin translation) |
-| `VICTORY_BCPACK_FAST_BC7 = '1'` | Opt-in BMI2/SSE2 packed BC7 texture decoder (fast on Zen 3+ / Intel Haswell+) |
+| `VICTORY_BCPACK_FAST_BC7 = '1'` | Opt-in BMI2/SSE2 packed BC7 texture decoder (fast on Zen 3+; slow BMI2 on Zen 1/2) |
 | `VICTORY_APU_ASYNC = '0'` / `VICTORY_DSP_ASYNC = '0'` | Disable multi-threaded Opus decoding (`VICTORY_APU_THREADS`, default 4) or reverb convolution (`VICTORY_DSP_THREADS`, default 2) |
 | `VICTORY_LOW_WINDOW_MB = '0'` | Disable the `< 4 GiB` reserved placeholder stretch for the 32-bit graphics heap |
 | `VICTORY_HID_PADS = '0'` / `VICTORY_HID_GENERIC = '1'` | Disable raw HID pad polling / opt in to non-Sony generic HID gamepads |
@@ -278,7 +277,7 @@ Settings persist in `%LOCALAPPDATA%\revictory\overlay.txt`.
 
 ---
 
-## Upscaling and frame generation (AMD FSR & NVIDIA DLSS)
+## Upscaling and frame generation (NVIDIA DLSS & FSR)
 
 <p align="center">
   <img src=".github/assets/upscaling.svg" alt="Upscaling and Frame Generation Matrix" width="880" />
@@ -289,15 +288,16 @@ Both **AMD FidelityFX SDK 2.4.0** (FSR 4 / FSR 3.1) and **NVIDIA Streamline SDK 
 `victory.exe` and extracted to `%LOCALAPPDATA%\revictory\` on first use (override with
 `VICTORY_FIDELITYFX_DIR` / `VICTORY_STREAMLINE_DIR` or `victory.toml`).
 
+DLSS is the upscaler to use on Tissue's supported GPUs. FSR 3.1 and its frame generation
+also run on NVIDIA; FSR 4 needs a Radeon GPU, so on NVIDIA `-Fsr4K` falls back to FSR 3.1.
+
 ```powershell
-# AMD FSR 4 (default, falls back to FSR 3.1 if unsupported) + Frame Generation
-.\scripts\play.ps1 -Exe <exe> -Log -Fsr4K quality -FrameGen
-
-# Force AMD FSR 3.1 explicitly (also works with -Console series-s at 1080p)
-.\scripts\play.ps1 -Exe <exe> -Log -Fsr3 quality -FrameGen
-
-# NVIDIA DLSS / DLAA + DLSS Frame Generation (2x / 3x / 4x)
+# NVIDIA DLSS / DLAA + DLSS Frame Generation (2x on RTX 40+, 3x / 4x on RTX 50+)
 .\scripts\play.ps1 -Exe <exe> -Log -Dlss quality -DlssFrameGen -DlssFgMult 2
+
+# AMD FSR 3.1 + its frame generation (for RTX 20/30 cards, which lack DLSS Frame Generation;
+# also works with -Console series-s at 1080p)
+.\scripts\play.ps1 -Exe <exe> -Log -Fsr3 quality -FrameGen
 ```
 
 - **HUD-less frame generation (`VICTORY_FRAMEGEN_HUDLESS`, on by default):** Keeps text
@@ -341,7 +341,7 @@ Both **AMD FidelityFX SDK 2.4.0** (FSR 4 / FSR 3.1) and **NVIDIA Streamline SDK 
 
 - **`-RayTracing`** enables the title's own ray-traced lighting, reflections, and global
   illumination by rebuilding and traversing console acceleration structures in D3D12
-  (currently ~15 fps on RX 9070 XT; ongoing optimization).
+  (it roughly halves the frame rate; ongoing optimization).
 - **No-RT stand-in (default, `VICTORY_AMBIENT` / `VICTORY_REFLECT_STANDIN`):** Overhauled
   with stencil-based interior masking (`place_ext` / `gather_ext` / `bound_alpha_ext`),
   GBuffer normal-aware shading, fixed `ProbeRayMiss` lookup, and night light pop-in fixes
@@ -393,7 +393,7 @@ console OS/runtime calls, and translates its graphics and shaders to native PC D
   small-buffer `card_pool`, VRAM tier residency manager, FidelityFX/Streamline bridges,
   and the Tactical Slate `F1`/`F3` overlay.
 - **`crates/victory-shader` + `crates/victory-dxil`** — Ahead-of-time RDNA 2 → DXIL
-  compiler supporting native Wave64 (AMD) and Wave32 lowering (NVIDIA), native FP16
+  compiler with Wave32 lowering for NVIDIA (and the upstream native Wave64 path), native FP16
   chains, pure CBV CSE, packed shader caching, and a two-tier PSO library.
 - **`crates/victory-recomp`** — Surgical x86-64 recompilation of 30+ hot title functions
   (descriptor table binding, vertex stream binding, constant ring allocation, and

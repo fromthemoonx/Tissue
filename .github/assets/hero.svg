@@ -48,7 +48,7 @@
     <rect x="302" y="41" width="104" height="22" rx="11" fill="#22c55e" fill-opacity="0.14" stroke="#22c55e" stroke-opacity="0.5"/>
     <text x="354" y="56" fill="#4ade80" font-size="10.5" font-weight="700" text-anchor="middle">GPL-3.0 · RUST</text>
 
-    <text x="108" y="88" fill="#aeb7c6" font-size="13.5">Native Windows x64 compatibility layer for Xbox Series titles — built for AMD RDNA 3/4 &amp; NVIDIA RTX</text>
+    <text x="108" y="88" fill="#aeb7c6" font-size="13.5">Native Windows x64 compatibility layer for Xbox Series titles — built for AMD Ryzen &amp; NVIDIA RTX</text>
   </g>
 
   <line x1="28" y1="112" x2="852" y2="112" stroke="#1f2636" stroke-width="1"/>
@@ -61,7 +61,7 @@
 
     <rect x="192" y="126" width="176" height="28" rx="6" fill="#121620" stroke="#242c3e"/>
     <circle cx="206" cy="140" r="3.5" fill="#ef4444"/>
-    <text x="217" y="144" fill="#dce3ee">AMD Wave64 · NV Wave32</text>
+    <text x="217" y="144" fill="#dce3ee">NVIDIA Wave32 lowering</text>
 
     <rect x="378" y="126" width="158" height="28" rx="6" fill="#121620" stroke="#242c3e"/>
     <circle cx="392" cy="140" r="3.5" fill="#84cc16"/>

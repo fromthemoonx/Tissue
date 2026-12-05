@@ -7,8 +7,8 @@ and DXIL. It is a fork of ReVIctory (`ReTerryDavis/ReVIctory`), itself built on 
 
 Naming: everything users see says **Tissue** (README, images, launcher, overlay, window titles).
 Internal names keep `victory`: `victory.exe`, crates, `VICTORY_*` switches. The data folder stays
-`%LOCALAPPDATA%evictory` because it holds existing saves, settings and caches. Keep the credits
-and the comments that attribute code to upstream projects.
+`%LOCALAPPDATA%\revictory` because it holds existing saves, settings and caches. Keep the
+credits and the comments that attribute code to upstream projects.
 
 `README.md` is the user-facing reference for launcher, script options and switches.
 
@@ -90,7 +90,9 @@ before reading whole files.
   `documented_switches_are_read` fails.
 - **Title patches are byte-checked.** A patch or hook verifies the bytes it expects and stays off
   if the build differs. Keep that for new ones.
-- **GPU vendors differ.** AMD runs shaders at Wave64, NVIDIA needs Wave32 lowering. Consider both,
+- **Tissue targets AMD Ryzen CPUs with NVIDIA GPUs only** (the owner's RTX 3060 12 GB). Tune and
+  test for NVIDIA, which needs Wave32 lowering; don't spend effort on Radeon (Wave64) or Intel
+  paths, but don't break or delete the upstream AMD code either. Consider both wave sizes
   and small-VRAM cards, in shader and residency changes.
 
 ## Conventions
