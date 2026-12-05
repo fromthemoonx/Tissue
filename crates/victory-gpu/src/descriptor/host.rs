@@ -243,6 +243,9 @@ pub(crate) struct HostHeap {
     /// ([`HostHeap::size_is`]): the table is memory the CPU only writes, and
     /// most slots are made again with a view of the same size.
     sizes: Vec<std::sync::atomic::AtomicU32>,
+    /// Per dynamic slot, its integer kind entered in the table of strides
+    /// ([`HostHeap::size_is`], as `sizes`).
+    kinds: Vec<std::sync::atomic::AtomicU32>,
     /// Title slots holding buffer views. Such a view gets its host slot
     /// (and its memory a host copy) only when something reads it: a draw
     /// through a table, or [`HostHeap::buffer_slots`] for shaders that pick
@@ -3273,6 +3276,7 @@ impl HostHeap {
                 .collect(),
             strides,
             sizes: (0..if sampler { 0 } else { extra }).map(|_| std::sync::atomic::AtomicU32::new(0)).collect(),
+            kinds: (0..if sampler { 0 } else { extra }).map(|_| std::sync::atomic::AtomicU32::new(0)).collect(),
             buffers: Slots::new(count as usize),
             changed: Slots::new(count as usize),
             textures: TextureShards::new(&queued),
@@ -5262,7 +5266,7 @@ impl HostHeap {
             }
         };
         self.put(index);
-        self.size_is(index, shown_size(view, matches!(kept, Some(Some(_)))));
+        self.size_is(index, shown_size(view, matches!(kept, Some(Some(_)))), view_kind(view));
         self.twin_made(index, kept.is_some() && twinned(view));
         self.keep(index, kept.flatten().or(stand));
     }
@@ -5336,7 +5340,7 @@ impl HostHeap {
             let made = &views.made[&words];
             self.note_written(index);
             pending.push(self.cpu(index), views.slot(made.at));
-            self.size_is(index, made.size);
+            self.size_is(index, made.size, view_kind(&made.view));
             if made.twin && twins {
                 self.note_written(self.raw + index);
                 pending.push(self.cpu(self.raw + index), views.slot(made.at + 1));
@@ -5386,11 +5390,28 @@ impl HostHeap {
     /// eyes, which other programs draw, did (capture-1 of 2026-11-28: with
     /// the size asked of the view, the same frame's face follows its
     /// controls). `VICTORY_TABLE_SIZES=0`: not entered, as before.
-    fn size_is(&self, index: u32, size: u32) {
+    ///
+    /// `kind` ([`view_kind`]: whether a typed buffer view of an integer
+    /// format) goes in the table of strides, which a translated program
+    /// reads for a view in a table with `VICTORY_TABLE_KINDS` (on; `0`: not
+    /// entered): the face network's d16 loads of its integer views read 0 on
+    /// an RTX 3060 without it (`victory_shader`'s `integer_view`).
+    fn size_is(&self, index: u32, size: u32, kind: u32) {
         let Some(at) = index.checked_sub(self.count) else { return };
         let (Some(entered), Some((_, _, data))) = (self.sizes.get(at as usize), &self.strides) else {
             return;
         };
+        if index < victory_shader::emit::SLOT_STRIDES_COUNT
+            && table_kinds()
+            && let Some(was) = self.kinds.get(at as usize)
+            && was.load(std::sync::atomic::Ordering::Relaxed) != kind
+        {
+            was.store(kind, std::sync::atomic::Ordering::Relaxed);
+            // SAFETY: inside the mapping (`SLOT_STRIDES_BYTES`, the first
+            // table); the slot is the caller's until its list is reset, and
+            // no list the card still runs reads it.
+            unsafe { (*data as *mut u32).add(index as usize).write_volatile(kind) };
+        }
         if index >= victory_shader::emit::SLOT_STRIDES_COUNT
             || !table_sizes()
             || entered.load(std::sync::atomic::Ordering::Relaxed) == size
@@ -5416,7 +5437,7 @@ impl HostHeap {
                 null_view_made(self.at(index));
                 self.put(index);
             }
-            self.size_is(index, 0);
+            self.size_is(index, 0, 0);
         }
         self.clear_twin(index);
         self.keep(index, None);
@@ -5665,7 +5686,7 @@ impl HostHeap {
             host.device.CreateConstantBufferView(Some(&desc), dst);
         }
         self.note_written(index);
-        self.size_is(index, desc.SizeInBytes);
+        self.size_is(index, desc.SizeInBytes, 0);
         // A program that reads it as raw bytes reads its twin.
         let has_twin = desc.SizeInBytes > 0 && index < self.twins.len() as u32;
         if has_twin {
@@ -5748,7 +5769,7 @@ impl HostHeap {
             host.device.CreateShaderResourceView(buffer, Some(&raw), twin);
         }
         self.twin_made(index, true);
-        self.size_is(index, bytes as u32);
+        self.size_is(index, bytes as u32, 0);
         self.keep(index, Some(buffer.clone()));
         true
     }
@@ -6922,6 +6943,14 @@ fn write_view_address(data: usize, index: u32, view: Option<&View>) {
 /// table ([`HostHeap::size_is`]; `VICTORY_TABLE_SIZES=0`: not, as before).
 const fn table_sizes() -> bool {
     true
+}
+
+/// Whether [`HostHeap::size_is`] enters the kinds of views in dynamic slots
+/// (`VICTORY_TABLE_KINDS`, on; `0`: not, as before). The translator reads the
+/// same switch.
+fn table_kinds() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var_os("VICTORY_TABLE_KINDS").is_none_or(|v| v != "0"))
 }
 
 /// [`view_size`] of a view just made, 0 if what was made shows no resource

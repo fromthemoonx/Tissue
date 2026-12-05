@@ -79,7 +79,7 @@ impl HostHeap {
             return;
         }
         for index in first..first + n {
-            self.size_is(index, 0);
+            self.size_is(index, 0, 0);
         }
         let (Some(host), Some((nulls, most))) = (host(), nulls()) else {
             return;

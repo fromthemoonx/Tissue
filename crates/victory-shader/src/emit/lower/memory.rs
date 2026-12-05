@@ -2,6 +2,14 @@
 
 use super::*;
 
+/// Whether the kind of a typed view in a table is looked up for its 16-bit
+/// accesses ([`Lower::integer_view`]; `VICTORY_TABLE_KINDS`, on; `0`: not,
+/// as before). Needs shaders translated again to change.
+pub(crate) fn table_kinds_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var_os("VICTORY_TABLE_KINDS").is_none_or(|v| v != "0"))
+}
+
 impl<'a> Lower<'a> {
     /// See [`Lower::coherent`].
     pub(super) fn find_coherent(&mut self) {
@@ -2417,9 +2425,21 @@ impl<'a> Lower<'a> {
 
     /// Whether the typed buffer view `src` names is one of an integer format,
     /// and whether a signed one, as [`Self::slot_stride`] (`None`: a view the
-    /// program does not pick from the heap).
+    /// program neither picks from the heap nor finds in a table).
+    ///
+    /// A view in a table is looked up too (`VICTORY_TABLE_KINDS`, on; `0`:
+    /// only views picked from the heap, as before): its heap slot is the
+    /// table's place plus the entry's, as for its size, and the host enters
+    /// the kind of the views it makes there. The face network keeps its
+    /// halves and tables in integer views it reads through tables with d16
+    /// loads. A driver that takes a float load of an integer view as the
+    /// integer's bits (WARP, and the GeForce RTX 3060: the hardware d16 test
+    /// read 0 where 1 was stored) then converted those bits to half as a
+    /// float, a denormal: 0. The RX 9070 XT's compiler joins the load and the
+    /// conversion into one d16 load and never showed it.
     pub(super) fn integer_view(&mut self, src: &Source) -> Result<Option<(V, V)>, Why> {
-        let Some(word) = self.slot_word(src)? else {
+        let word = if table_kinds_on() { self.slot_dword_of(src, 0, true)? } else { self.slot_word(src)? };
+        let Some(word) = word else {
             return Ok(None);
         };
         let c = self.cur;
@@ -2448,17 +2468,23 @@ impl<'a> Lower<'a> {
     /// [`super::super::shader::SLOT_STRIDES`] buffer for the view `src` names, if
     /// the program picks it from the view heap.
     pub(super) fn slot_dword(&mut self, src: &Source, table: u32) -> Result<Option<V>, Why> {
+        self.slot_dword_of(src, table, table != 0)
+    }
+
+    /// [`Self::slot_dword`], of a view in a table too when `tables`.
+    pub(super) fn slot_dword_of(&mut self, src: &Source, table: u32, tables: bool) -> Result<Option<V>, Why> {
         let Source::Loaded { load, first } = src else {
             return Ok(None);
         };
-        // A size also of a view in a table: its heap slot is the table's
-        // place plus the entry's, as its handle's (`heap_index`). (Strides
-        // of views in tables are their used-resource entries'.)
+        // A size (or with `tables` a kind) also of a view in a table: its
+        // heap slot is the table's place plus the entry's, as its handle's
+        // (`heap_index`). (Strides of views in tables are their used-resource
+        // entries', and a stride read of one never comes here.)
         let heap = self
             .scalar
             .get(load)
             .and_then(|a| self.x.native.layout.get(a.param))
-            .is_some_and(|p| p.root == RootType::ResourceHeap || (table != 0 && p.root == RootType::Table));
+            .is_some_and(|p| p.root == RootType::ResourceHeap || (tables && p.root == RootType::Table));
         if !heap {
             return Ok(None);
         }

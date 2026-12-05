@@ -95,12 +95,19 @@ fn run_typed(
                     other => panic!("unexpected user data {other:?}"),
                 };
             }
+            let mut roots = vec![(0, Root::Constants(ud))];
+            // The host's table of strides, which a program reads the kind of
+            // its view in a table from (`VICTORY_TABLE_KINDS`): the typed
+            // view is in heap slot 1 (the table at 0, its second entry).
+            if shader.root_srvs.contains(&crate::emit::SLOT_STRIDES) {
+                roots.push((1, Root::View { srv: true, data: vec![0, kind_of(format)] }));
+            }
             let out = host
                 .dispatch(
                     &root,
                     &pso,
                     &Dispatch {
-                        roots: vec![(0, Root::Constants(ud))],
+                        roots,
                         views: &[View::RawUav(1), View::TypedUav { data, format, bytes }],
                         samplers: &[],
                         groups: [1, 1, 1],
@@ -109,6 +116,17 @@ fn run_typed(
                 .unwrap_or_else(|e| panic!("{label}: dispatch failed: {e}"));
             check(label, index, out[0][0], &out[1]);
         }
+    }
+}
+
+/// The kind the host enters for a typed view of `format` (as
+/// `victory_gpu`'s `view_kind`).
+fn kind_of(format: DXGI_FORMAT) -> u32 {
+    use crate::emit::{VIEW_INTEGER, VIEW_SIGNED};
+    match format {
+        DXGI_FORMAT_R16G16B16A16_UINT | DXGI_FORMAT_R16_UINT => VIEW_INTEGER,
+        DXGI_FORMAT_R16G16B16A16_SINT | DXGI_FORMAT_R16_SINT => VIEW_INTEGER | VIEW_SIGNED,
+        _ => 0,
     }
 }
 
@@ -152,13 +170,12 @@ fn d16_accesses_of_an_integer_table_view_move_integers_on_the_hardware_adapter()
 
 /// [`d16_accesses_of_an_integer_table_view_move_integers_on_the_hardware_adapter`]
 /// on WARP too, which follows D3D12's rules: a float load of an integer view
-/// gives the integer's bits, which the translation converts to f16 as a
-/// float (a denormal: 0). Known to fail there: the translation knows the
-/// format of views the program picks from the heap (`VIEW_INTEGER`), not of
-/// those in its tables; hosts whose compiler does not join the two (WARP,
-/// possibly others) read zeros for the face network's halves and tables.
+/// gives the integer's bits, which the translation converted to f16 as a
+/// float (a denormal: 0). It failed there, and on an RTX 3060, while the
+/// translation knew the format of views the program picks from the heap
+/// (`VIEW_INTEGER`) and not of those in its tables; the kind of a view in a
+/// table is looked up too now (`VICTORY_TABLE_KINDS`).
 #[test]
-#[ignore = "fails on WARP: d16 accesses of integer views in tables"]
 fn d16_accesses_of_an_integer_table_view_move_integers_on_warp() {
     d16_integer_cases(true);
 }
