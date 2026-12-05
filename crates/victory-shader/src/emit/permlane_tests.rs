@@ -302,6 +302,11 @@ fn quad_read_in_a_branch_reads_the_left_lanes_register() {
             continue;
         }
         for wave64 in [false, true] {
+            if wave64 && !host.runs_wave64() {
+                // (NVIDIA's waves are of 32 lanes: a wave of 64 is not made.)
+                eprintln!("{backend}: no 64-lane waves, wave64 skipped");
+                continue;
+            }
             let shader = lowered(&program(wave64), 0).expect("lower");
             let (root, pso) = host.compute_pipeline(&shader).expect("pipeline");
             let ud = vec![0; shader.user_data_dwords() as usize];
