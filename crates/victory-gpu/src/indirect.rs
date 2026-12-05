@@ -239,6 +239,10 @@ void main(uint3 id : SV_DispatchThreadID, uint gi : SV_GroupIndex) {
 struct Clamp {
     root: ID3D12RootSignature,
     pso: ID3D12PipelineState,
+    /// The `REST` it was compiled with (a test of the host's shared clamp
+    /// expects what it does).
+    #[cfg(test)]
+    rest: u32,
 }
 
 // SAFETY: D3D12 objects are free-threaded.
@@ -322,6 +326,10 @@ fn rest_for(nvidia_mode: bool, env: Option<&str>) -> u32 {
 }
 
 fn rest() -> u32 {
+    #[cfg(test)]
+    if let Some(pinned) = tests::REST_PIN.with(std::cell::Cell::get) {
+        return pinned;
+    }
     rest_for(
         victory_shader::emit::nvidia_mode(),
         std::env::var("VICTORY_INDIRECT_REST").ok().as_deref(),
@@ -353,10 +361,11 @@ const fn one_dim() -> u32 {
 /// replaced).
 fn make_from(device: &ID3D12Device, source: &str) -> windows::core::Result<Clamp> {
     let wide = amd(device) || victory_shader::emit::nvidia_mode();
+    let rest = rest();
     let source = &format!(
         "#define WIDEST {}u\n#define REST {}\n#define ONE_DIM {}\n{source}",
         widest(wide),
-        rest(),
+        rest,
         one_dim()
     );
     let mut code: Option<ID3DBlob> = None;
@@ -406,7 +415,12 @@ fn make_from(device: &ID3D12Device, source: &str) -> windows::core::Result<Clamp
         })?;
         #[cfg(feature = "diagnostics")]
         crate::host::name(&pso, || crate::replay::wire::CLAMP.into());
-        Ok(Clamp { root, pso })
+        Ok(Clamp {
+            root,
+            pso,
+            #[cfg(test)]
+            rest,
+        })
     }
 }
 
@@ -730,6 +744,16 @@ pub(crate) mod tests {
     use windows::Win32::System::Threading::{CreateEventW, INFINITE, WaitForSingleObject};
     use windows::core::Interface;
 
+    thread_local! {
+        /// `REST` for the clamps compiled on this thread, when a test pins it
+        /// ([`WarpHarness`] pins `1`). Otherwise it follows `nvidia_mode`,
+        /// which turns on for the whole process once a test makes the host
+        /// device on an NVIDIA card: then the WARP tests that expect a record
+        /// that does not fit to take the rest failed, but only when run after
+        /// such a test (all of them on an RTX 3060, none alone, none on CI).
+        pub(super) static REST_PIN: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(None) };
+    }
+
     const WORKER_CS: &str = r#"
 #define RS "UAV(u0)"
 RWByteAddressBuffer hits : register(u0);
@@ -774,6 +798,9 @@ void main() {
         /// On the software adapter, or the first one (for measurements).
         fn on(software: bool) -> Option<Self> {
             let turn = warp_turn();
+            // The tests on this harness are written for `REST` 1, whatever
+            // card the process found (see `REST_PIN`).
+            REST_PIN.with(|pin| pin.set(Some(1)));
             // SAFETY: plain DXGI query and D3D12 test harness setup.
             unsafe {
                 let factory: IDXGIFactory4 =
@@ -971,7 +998,8 @@ void main() {
                 },
                 ..Default::default()
             })?;
-            Ok(Clamp { root, pso })
+            // (A worker shader has no `REST`.)
+            Ok(Clamp { root, pso, rest: 0 })
         }
     }
 
@@ -1792,8 +1820,13 @@ void main() {
             // SAFETY: the list has run; a mapped buffer.
             let hits = unsafe { (hits_ptr as *const u32).read_volatile() };
             // The small record comes after the big ones spent the budget:
-            // it runs empty, in every round alike (none carries over).
-            assert_eq!(hits, 0, "round {round}: the spent budget empties the record after it");
+            // it runs empty, in every round alike (none carries over). With
+            // `REST` 0 (the default on NVIDIA, which this host clamp was
+            // compiled for if the card is one) the big record that does not
+            // fit takes nothing, so the small one fits and runs every round.
+            let rest = clamp().map_or(1, |c| c.rest);
+            let expected = if rest == 1 { 0 } else { round + 1 };
+            assert_eq!(hits, expected, "round {round}: the spent budget empties the record after it (REST {rest})");
         }
         // A recording with only the small record: the budget is empty
         // again, so it runs.
@@ -1811,7 +1844,9 @@ void main() {
         list.reset();
         // SAFETY: the list has run; a mapped buffer.
         let hits = unsafe { (hits_ptr as *const u32).read_volatile() };
-        assert_eq!(hits, 1, "the budget starts empty at the next submission");
+        let rest = clamp().map_or(1, |c| c.rest);
+        let expected = if rest == 1 { 1 } else { 3 };
+        assert_eq!(hits, expected, "the budget starts empty at the next submission (REST {rest})");
     }
 
     /// Records the dispatch records `groups` (three words each, `step`
