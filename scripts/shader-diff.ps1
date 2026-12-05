@@ -50,7 +50,7 @@ $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $logPath = Join-Path $logDir "shader-diff-$stamp.log"
 $commit = & git -C $root rev-parse --short HEAD
 @(
-    "ReVIctory shader differential tests"
+    "Tissue shader differential tests"
     "Started $(Get-Date -Format o)"
     "Commit $commit"
     "Filter $Filter"

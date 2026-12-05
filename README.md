@@ -1,10 +1,10 @@
 <p align="center">
-  <img src=".github/assets/hero.svg" alt="ReVIctory — Native Windows x64 Compatibility Layer" width="880" />
+  <img src=".github/assets/hero.svg" alt="Tissue — Native Windows x64 Compatibility Layer" width="880" />
 </p>
 
 > **Legal notice & asset policy:** This repository contains **no copyrighted game
 > files, proprietary code, encryption keys, assets, or DRM circumvention tools**.
-> You must supply your own lawfully obtained copy of the title. ReVIctory is an
+> You must supply your own lawfully obtained copy of the title. Tissue is an
 > independent compatibility project and is not affiliated with, endorsed by, or
 > sponsored by any console manufacturer, game developer, or publisher. All
 > trademarks belong to their respective owners.
@@ -82,8 +82,8 @@
 1. **Clone & configure:**
 
    ```powershell
-   git clone https://github.com/ReTerryDavis/ReVIctory
-   cd ReVIctory
+   git clone https://github.com/fromthemoonx/Tissue
+   cd Tissue
    copy victory.example.toml victory.toml
    ```
 
@@ -132,7 +132,7 @@ running.
 ## The launcher
 
 <p align="center">
-  <img src=".github/assets/launcher-overview.svg" alt="ReVIctory Tactical Slate Launcher v0.5.0 Layout" width="880" />
+  <img src=".github/assets/launcher-overview.svg" alt="Tissue Tactical Slate Launcher v0.5.0 Layout" width="880" />
 </p>
 
 Running `victory.exe` with no arguments opens the frameless **Tactical Slate** launcher
@@ -382,10 +382,10 @@ Both **AMD FidelityFX SDK 2.4.0** (FSR 4 / FSR 3.1) and **NVIDIA Streamline SDK 
 ## How it works
 
 <p align="center">
-  <img src=".github/assets/architecture.svg" alt="ReVIctory Architecture Pipeline" width="880" />
+  <img src=".github/assets/architecture.svg" alt="Tissue Architecture Pipeline" width="880" />
 </p>
 
-ReVIctory loads the title's executable directly into a Windows x64 process, answers its
+Tissue loads the title's executable directly into a Windows x64 process, answers its
 console OS/runtime calls, and translates its graphics and shaders to native PC Direct3D 12:
 
 - **`crates/victory-gpu`** — Console D3D12.X → PC D3D12 backend: multi-threaded thin
@@ -413,7 +413,7 @@ console OS/runtime calls, and translates its graphics and shaders to native PC D
 
 ## Repacks and third-party distributions
 
-ReVIctory **does not** create, endorse, link to, or support repacks or third-party
+Tissue **does not** create, endorse, link to, or support repacks or third-party
 bundles that distribute copyrighted game files, proprietary assets, encryption keys, or
 cracks. Issues originating from repacked or modified distributions are out of scope.
 
@@ -426,10 +426,11 @@ release archive.
 
 ## Credits
 
-Built on **[REVIctory](https://github.com/ReTerryDavis/ReVIctory)** 
+Tissue is a fork of **[ReVIctory](https://github.com/ReTerryDavis/ReVIctory)**, which is itself
+built on VIctory. Thanks to everyone who worked on both.
 
 ## License
 
-GPL-3.0-or-later, as VIctory. See [LICENSE](LICENSE). Bundled third-party
+GPL-3.0-or-later, as ReVIctory and VIctory. See [LICENSE](LICENSE). Bundled third-party
 redistributables (`bin/fidelityfx-2.4.0/` and `bin/streamline/`) and format tables
 (`crates/victory-formats/src/bcpack-tables.bin`) remain under their respective terms.
