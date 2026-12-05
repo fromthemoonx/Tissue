@@ -22,7 +22,7 @@
 - [Logs, profiles, captures and troubleshooting](#logs-profiles-captures-and-troubleshooting)
 - [How it works](#how-it-works)
 - [Repacks and third-party distributions](#repacks-and-third-party-distributions)
-- [Credits](#credits) · [License](#license)
+- [Credits](#credits) · [License](#license) · [Contributing](CONTRIBUTING.md)
 
 ---
 
